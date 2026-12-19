@@ -1,0 +1,6 @@
+{
+  "name": "EVERDRINK",
+  "description": "Premium international beverage and packaged drinking water business platform with product catalogue, services, customer dashboard, admin console, market research, and 25-section PRD.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

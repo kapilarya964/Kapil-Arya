@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ever-navy: #0a1f44;
+  --color-ever-navy-deep: #06142e;
+  --color-ever-navy-soft: #143266;
+  --color-ever-silver: #c8d3e0;
+  --color-ever-silver-muted: #64748b;
+  --color-ever-mist: #f4f7fb;
+  --color-ever-ice: #eaf0f7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #0a1f44;
+    background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.ever-hairline {
+  border-color: #dde5ef;
+}
+
+.ever-focus:focus-visible {
+  outline: 2px solid #0a1f44;
+  outline-offset: 2px;
+}
+
+/* Smooth fade transition for SPA page swaps */
+@keyframes everFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ever-page-enter {
+  animation: everFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
