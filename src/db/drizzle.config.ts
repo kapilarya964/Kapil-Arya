@@ -7,6 +7,10 @@ const sqlHost = process.env['SQL_HOST'];
 const sqlDbName = process.env['SQL_DB_NAME'];
 const user = process.env['SQL_ADMIN_USER'];
 const password = process.env['SQL_ADMIN_PASSWORD'];
+const isSocket = Boolean(sqlHost && sqlHost.startsWith('/'));
+const rawPort = process.env['SQL_PORT'];
+const parsedPort = rawPort ? Number(rawPort) : 5432;
+const useSsl = (process.env['SQL_SSL'] || '').toLowerCase() === 'true';
 
 if (!sqlHost) throw new Error('SQL_HOST must be set in environment variables.');
 if (!sqlDbName) throw new Error('SQL_DB_NAME must be set in environment variables.');
@@ -20,10 +24,11 @@ export default defineConfig({
   schemaFilter: ['public'],
   dbCredentials: {
     host: sqlHost,
+    ...(isSocket ? {} : { port: Number.isFinite(parsedPort) ? parsedPort : 5432 }),
     user,
     password,
     database: sqlDbName,
-    ssl: false,
+    ssl: useSsl ? { rejectUnauthorized: true } : false,
   },
   verbose: true,
 });

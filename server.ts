@@ -1,8 +1,8 @@
+import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
-import { createServer as createViteServer } from 'vite';
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from './src/db/index.ts';
@@ -180,11 +180,6 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
-
-// Serve uploaded product images safely
-if (fs.existsSync(UPLOAD_DIR)) {
-  app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }));
-}
 
 // ==================================================
 // PUBLIC CATALOG & SITE CONTENT
@@ -1496,8 +1491,13 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
+app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }), (_req, res) => {
+  res.status(404).json({ error: 'Uploaded asset not found.' });
+});
+
 async function startServer() {
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1511,9 +1511,20 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`EVERDRINK server listening on http://0.0.0.0:${PORT}`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`EVERDRINK server listening on http://0.0.0.0:${PORT} (${isProd ? 'production' : 'development'})`);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`${signal} received, closing EVERDRINK HTTP server...`);
+    server.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer().catch((err) => {
